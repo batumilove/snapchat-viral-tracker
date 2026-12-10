@@ -1,17 +1,1 @@
-# Snapchat Watchlist - one username per line
-
-# === Existing ===
-mrbeast
-djkhaled
-charlidamelio
-addisonre
-kingbach
-jasonderulo
-spencerx
-bfranklinmusic
-
-# === AI Automation Niche ===
-# (No major AI automation creators found on Snapchat Spotlight)
-
-# === Batumi / Georgia Local Niche ===
-# (No major Batumi/Georgia creators found on Snapchat Spotlight)
+watchlists/watchlist.txt

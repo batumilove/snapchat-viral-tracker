@@ -1,0 +1,12 @@
+*
+!Dockerfile
+!requirements.txt
+!requirements-test.txt
+!app.py
+!access.py
+!static
+!templates
+!test_app.py
+!scrape-watchlist.sh
+!templates/dashboard.html
+!static/dashboard.js

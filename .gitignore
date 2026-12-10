@@ -7,3 +7,4 @@ data/*.log
 *.egg-info/
 .env
 .venv/
+data/

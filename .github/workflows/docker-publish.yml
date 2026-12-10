@@ -1,6 +1,8 @@
 name: Build and Push Docker Image
 
 on:
+  pull_request:
+    branches: [main]
   workflow_dispatch:
   push:
     branches: [ "main" ]
@@ -10,12 +12,14 @@ env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
 
+permissions:
+  contents: read
+
 jobs:
-  build-and-push:
+  test:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      packages: write
 
     steps:
       - name: Checkout repository
@@ -26,6 +30,28 @@ jobs:
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e  # v4.3.0
+
+      - name: Verify offline fixtures and production image
+        env:
+          SNAPCHAT_READER_TOKEN_FILE: /tmp/fixture/reader
+          SNAPCHAT_OPERATOR_TOKEN_FILE: /tmp/fixture/operator
+        run: |
+          docker compose --env-file /dev/null config --quiet
+          docker buildx build --target test .
+          docker buildx build --load -t tracker-release-check .
+          docker run --rm --network none tracker-release-check python -c "import os, pathlib; assert os.getuid() == 10001; assert not any(pathlib.Path('/app').glob('test_*.py')); assert not pathlib.Path('/app/.git').exists(); import access, app; assert app.app.template_folder"
+
+  build-and-push:
+    if: github.event_name != 'pull_request'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: docker/setup-qemu-action@96fe6ef7f33517b61c61be40b68a1882f3264fb8 # v4.2.0
+      - uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e # v4.3.0
 
       - name: Log in to GHCR
         uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f  # v4.6.0
